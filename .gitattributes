@@ -4,3 +4,6 @@ crates/samp-text/src/glyphs/rustext/rows.rs linguist-vendored
 # These headers and inline definitions are compiled as C++17.
 crates/asi/native/*.h linguist-language=C++
 crates/asi/native/*.inl linguist-language=C++
+
+# dom.js stage commands are measured in bytes; keep LF on every checkout.
+crates/asi/src/cef/dom.js text eol=lf
