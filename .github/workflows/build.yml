@@ -38,9 +38,10 @@ jobs:
           cargo build --locked --release --target x86_64-pc-windows-msvc -p samp-worker
           if ($LASTEXITCODE -ne 0) { throw "Cargo failed" }
           $worker = 'target/x86_64-pc-windows-msvc/release/samp-worker.exe'
-          & $worker target/models pt-en
-          & $worker target/models ru-en
-          & $worker target/models en-ru
+          foreach ($pair in 'pt-en', 'ru-en', 'ru-ko', 'ko-en', 'en-ru', 'en-ko') {
+            & $worker target/models $pair
+            if ($LASTEXITCODE -ne 0) { throw "Model fetch failed: $pair" }
+          }
 
       - name: Build and test
         shell: pwsh
