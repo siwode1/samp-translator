@@ -1,0 +1,59 @@
+name: Build plugin
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i686-pc-windows-msvc, x86_64-pc-windows-msvc
+
+      - name: Download client fixtures
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          gh release download clients --pattern clients.zip --dir target --clobber
+          tar -xf target/clients.zip -C target
+          Get-ChildItem target/clients -Directory | ForEach-Object { $_.Name }
+
+      - name: Build and test
+        shell: pwsh
+        run: ./build-preview.ps1
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAMPTranslator-${{ github.sha }}
+          path: |
+            dist/SAMPTranslator.asi
+            dist/SAMPTranslator.zip
+            dist/SAMPTranslator.asi.sha256
+            dist/SAMPTranslator.zip.sha256
+          retention-days: 14
+
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics-${{ github.sha }}
+          path: |
+            target/preview/SAMPTranslator/status.txt
+            target/preview/SAMPTranslator/startup.log
+            target/preview/regression.log
+          if-no-files-found: ignore
+          retention-days: 7
