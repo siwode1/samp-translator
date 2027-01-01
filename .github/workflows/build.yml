@@ -31,6 +31,17 @@ jobs:
           tar -xf target/clients.zip -C target
           Get-ChildItem target/clients -Directory | ForEach-Object { $_.Name }
 
+      - name: Fetch offline test models
+        shell: pwsh
+        run: |
+          $env:RUSTFLAGS='-C target-feature=+crt-static'
+          cargo build --locked --release --target x86_64-pc-windows-msvc -p samp-worker
+          if ($LASTEXITCODE -ne 0) { throw "Cargo failed" }
+          $worker = 'target/x86_64-pc-windows-msvc/release/samp-worker.exe'
+          & $worker target/models pt-en
+          & $worker target/models ru-en
+          & $worker target/models en-ru
+
       - name: Build and test
         shell: pwsh
         run: ./build-preview.ps1
