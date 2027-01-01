@@ -48,10 +48,8 @@ jobs:
         run: |
           $redist = "$env:GITHUB_WORKSPACE\target\directx_Jun2010_redist.exe"
           Invoke-WebRequest 'https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe' -OutFile $redist
-          $dest = "$env:GITHUB_WORKSPACE\target\dxredist"
-          & $redist /T:$dest /C
-          Get-ChildItem $dest -Filter *.exe | Select-Object -ExpandProperty Name
-          & "$dest\DXSETUP.exe" /silent
+          & $redist /U /Q
+          if (!(Test-Path "$env:SystemRoot\System32\d3dx9_43.dll")) { throw 'DirectX runtime did not install d3dx9_43.dll' }
 
       - name: Build and test
         shell: pwsh
